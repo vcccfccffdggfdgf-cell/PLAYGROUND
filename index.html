@@ -1,62 +1,62 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><meta name="theme-color" content="#080b0f"/>
-<meta name="description" content="A hands-on digital laboratory for building molecules, growing crystals and sculpting waves."/>
-<title>PLAYGROUND — The Living Lab</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11110f">
+<meta name="description" content="A visual journal of the real world — science, nature, space and the forces shaping our planet.">
+<title>PLAYGROUND — The World, Observed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-<div id="app">
-<header class="topbar"><a class="brand" href="#" aria-label="Playground home"><span class="brand-symbol">P</span><span>PLAYGROUND</span></a><div class="top-right"><span class="live"><i></i> LIVE LAB</span><span class="top-divider"></span><span id="fps">-- FPS</span></div></header>
-<main class="shell">
-<section class="hero"><div class="eyebrow"><span>AN INTERACTIVE DIGITAL LABORATORY</span><b>VOL. 01 — MATTER & MOTION</b></div><h1>Make the invisible<br/><em>take shape.</em></h1><p>Not a gallery. A place to experiment. Combine elements, grow structures, and shape forces with your hands. Every action changes what you see.</p><div class="hero-foot"><span><i class="pulse-dot"></i> THREE HANDS-ON EXPERIMENTS</span><span>DESIGNED FOR TOUCH & EXPLORATION</span></div></section>
-<section class="lab-section">
-<div class="section-head"><div><div class="eyebrow"><span>THE WORKBENCH</span><b>01 / 03</b></div><h2>Choose a world to explore</h2></div><div class="lab-count">YOUR LAB <strong>001</strong></div></div>
-<nav class="lab-tabs" aria-label="Experiments">
-<button class="lab-tab active" data-lab="molecule"><span>01</span><b>Molecule studio</b><small>Build with atoms</small><i>↗</i></button>
-<button class="lab-tab" data-lab="crystal"><span>02</span><b>Crystal growth</b><small>Grow living geometry</small><i>↗</i></button>
-<button class="lab-tab" data-lab="waves"><span>03</span><b>Wave sculptor</b><small>Shape invisible energy</small><i>↗</i></button>
-</nav>
-<div class="workbench">
-<div class="stage-column">
-<div class="stage-top"><div><span class="stage-index" id="stage-index">EXPERIMENT 01</span><h3 id="stage-title">Molecule studio</h3></div><span class="stage-status"><i></i> RUNNING</span></div>
-<div class="stage" id="stage"><canvas id="lab-canvas" aria-label="Interactive experiment area"></canvas><div class="stage-label" id="stage-label">MOLECULAR CONSTRUCTION</div><div class="stage-tip" id="stage-tip">Choose an atom, then tap the work surface to place it.</div><div class="stage-coordinates" id="stage-coordinates">FIELD 01 · 2D</div></div>
-<div class="stage-bottom"><span id="stage-caption">Atoms snap together when they are close enough to bond.</span><button class="text-action" id="center-view">CENTER VIEW ↗</button></div>
-</div>
-<aside class="inspector">
-<div class="inspector-head"><div><span class="eyebrow">CONTROL DECK</span><h3 id="tool-title">Build a molecule</h3></div><span class="tiny-number">PG—001</span></div>
-<p class="inspector-copy" id="tool-copy">Choose an element and place it on the surface. Bring atoms close to form bonds and discover the structure you made.</p>
-<div id="molecule-tools">
-<div class="tool-label">ELEMENT LIBRARY <span>SELECT ONE</span></div>
-<div class="atom-picker">
-<button class="atom-choice selected" data-atom="C"><b>C</b><small>Carbon</small></button><button class="atom-choice" data-atom="O"><b>O</b><small>Oxygen</small></button><button class="atom-choice" data-atom="H"><b>H</b><small>Hydrogen</small></button><button class="atom-choice" data-atom="N"><b>N</b><small>Nitrogen</small></button>
-</div>
-<div class="tool-label presets-label">START WITH A STRUCTURE <span>PRESETS</span></div>
-<div class="preset-grid"><button class="preset" data-preset="water"><span>H₂O</span><small>Water</small></button><button class="preset" data-preset="co2"><span>CO₂</span><small>Carbon dioxide</small></button><button class="preset" data-preset="methane"><span>CH₄</span><small>Methane</small></button><button class="preset" data-preset="benzene"><span>C₆H₆</span><small>Benzene</small></button></div>
-<div class="tool-actions"><button class="primary-action" id="add-atom">＋ Add selected atom</button><div class="split-actions"><button id="undo">↶ Undo</button><button id="clear">Clear surface</button></div></div>
-<div class="readout"><div><span>ATOMS</span><b id="atom-count">0</b></div><div><span>BONDS</span><b id="bond-count">0</b></div><div><span>STRUCTURE</span><b id="structure-name">Empty</b></div></div>
-</div>
-<div id="crystal-tools" hidden>
-<div class="tool-label">CRYSTAL MATERIAL <span>CHOOSE</span></div><div class="material-options"><button class="material selected" data-material="ice"><i class="swatch ice"></i><span><b>Ice lattice</b><small>Hexagonal symmetry</small></span></button><button class="material" data-material="salt"><i class="swatch salt"></i><span><b>Salt crystal</b><small>Cubic arrangement</small></span></button><button class="material" data-material="metal"><i class="swatch metal"></i><span><b>Metallic grid</b><small>Dense repeating cells</small></span></button></div>
-<div class="tool-label slider-label">GROWTH <output id="growth-value">48%</output></div><input id="growth" type="range" min="10" max="100" value="48"/>
-<div class="tool-label slider-label">SYMMETRY <output id="symmetry-value">6 SIDES</output></div><input id="symmetry" type="range" min="3" max="12" value="6"/>
-<div class="tool-actions"><button class="primary-action" id="grow-crystal">✦ Grow structure</button><div class="split-actions"><button id="crystal-seed">＋ Add seed</button><button id="crystal-reset">Reset growth</button></div></div>
-<div class="readout"><div><span>CELLS</span><b id="cell-count">0</b></div><div><span>LAYERS</span><b id="layer-count">0</b></div><div><span>FORM</span><b id="crystal-form">Hexagonal</b></div></div>
-</div>
-<div id="wave-tools" hidden>
-<div class="tool-label">WAVE TYPE <span>SELECT FIELD</span></div><div class="wave-options"><button class="wave-option selected" data-wave="radial">Radial pulse</button><button class="wave-option" data-wave="spiral">Spiral field</button><button class="wave-option" data-wave="interference">Interference</button></div>
-<div class="tool-label slider-label">AMPLITUDE <output id="amplitude-value">55%</output></div><input id="amplitude" type="range" min="10" max="100" value="55"/>
-<div class="tool-label slider-label">FREQUENCY <output id="frequency-value">4.0</output></div><input id="frequency" type="range" min="1" max="10" value="4" step=".5"/>
-<div class="tool-actions"><button class="primary-action" id="send-wave">◎ Send a new pulse</button><div class="split-actions"><button id="wave-pause">Ⅱ Pause motion</button><button id="wave-clear">Clear waves</button></div></div>
-<div class="readout"><div><span>ACTIVE PULSES</span><b id="pulse-count">0</b></div><div><span>ENERGY</span><b id="energy-readout">55%</b></div><div><span>FIELD</span><b id="wave-name">Radial</b></div></div>
-</div>
-<div class="inspector-foot"><span>INTERACTIVE PARAMETERS</span><span>CHANGES APPLY IN REAL TIME</span></div>
-</aside>
-</div>
-</section>
-<section class="field-notes"><div class="notes-title"><span class="eyebrow">FIELD NOTES</span><h2>Curiosity is a tool.</h2><p>There is no single correct outcome. Try a combination, change one variable, and see how the system responds.</p></div><div class="note-card"><span>01 / BUILD</span><b>Start with simple elements.</b><p>Place a few atoms. Bring them together. Notice how a small change can alter the whole structure.</p></div><div class="note-card"><span>02 / TRANSFORM</span><b>Change the conditions.</b><p>Adjust growth, symmetry, amplitude or frequency. Observe the result instead of guessing.</p></div><div class="note-card"><span>03 / DISCOVER</span><b>Make your own rules.</b><p>Try unexpected combinations. Reset whenever you want and begin a new experiment.</p></div></section>
-<footer class="footer"><span>PLAYGROUND® — THE LIVING LAB</span><span>MADE FOR THE CURIOUS <b>✳</b></span></footer>
+<header class="masthead">
+  <a class="wordmark" href="#home">PLAYGROUND<span>®</span></a>
+  <nav class="main-nav"><a href="#discover">Discover</a><a href="#fieldnotes">Field notes</a><a href="#about">About</a></nav>
+  <a class="issue-link" href="#discover">ISSUE 01 <span>↗</span></a>
+</header>
+<main id="home">
+  <section class="intro">
+    <div class="intro-kicker"><span class="rule"></span> AN ATLAS OF THE REAL WORLD <span class="intro-index">VOL. 01 — 2026</span></div>
+    <h1>The world is<br><em>more extraordinary</em><br>than it looks.</h1>
+    <div class="intro-bottom"><p>Stories about the places, objects and natural forces that shape our universe. Carefully researched. Beautifully observed. Made to be explored.</p><a href="#discover" class="text-link">EXPLORE THE COLLECTION <span>↓</span></a></div>
+    <div class="intro-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit-core"></div><span class="art-label">OBSERVE / QUESTION / UNDERSTAND</span></div>
+  </section>
+
+  <section class="featured" id="discover">
+    <div class="section-heading"><div><span class="eyebrow">THE LEAD STORY</span><h2>Beyond what we know.</h2></div><span class="section-number">01 — FEATURE</span></div>
+    <article class="feature-card">
+      <a class="feature-image" href="#black-hole" aria-label="Read about the first black hole image"><img src="https://apod.pl/apod/image/1904/M87bh_EHT_2629.jpg" alt="The first image of the black hole at the centre of galaxy M87"><span class="image-credit">IMAGE: EVENT HORIZON TELESCOPE COLLABORATION</span></a>
+      <div class="feature-copy"><div class="meta">SPACE &nbsp;·&nbsp; ASTROPHYSICS &nbsp;·&nbsp; 8 MIN READ</div><h3>A shadow<br>in the dark.</h3><p>In 2019, scientists revealed the first image of a black hole. It was not a photograph of the object itself, but the dark shadow it casts against glowing material swirling around it.</p><a class="read-link" href="#black-hole">READ THE STORY <span>↗</span></a><div class="feature-fact"><strong>55 million</strong><span>light-years from Earth — the approximate distance to M87.</span></div></div>
+    </article>
+  </section>
+
+  <section class="collection">
+    <div class="section-heading"><div><span class="eyebrow">CURATED WORLDS</span><h2>Look closer.</h2></div><p class="heading-note">A selection of real phenomena, places and discoveries worth taking your time with.</p></div>
+    <div class="story-grid">
+      <article class="story story-large"><a href="#deep-ocean" class="story-photo"><img src="https://nsf-gov-resources.nsf.gov/styles/_inline_image_full_width/s3/2021-08/Jason%20probing%20%28Credit%20Emily%20M%20Klein%20%20Duke%20University%29.jpg?VersionId=j22liu4qbSJ4LrfTR11KHi8PSdxjzP.r&itok=CgvrHzEs" alt="Research vehicle exploring a hydrothermal vent on the deep ocean floor"><span class="photo-tag">01 / OCEAN</span></a><div class="story-meta">MARINE SCIENCE · 6 MIN READ</div><h3><a href="#deep-ocean">Life without sunlight.</a></h3><p>At the bottom of the ocean, entire communities live around hot mineral-rich springs. Their energy does not begin with sunlight.</p><a class="read-link" href="#deep-ocean">EXPLORE <span>↗</span></a></article>
+      <article class="story"><a href="#cosmic-cliffs" class="story-photo"><img src="https://cdn.esawebb.org/archives/images/wallpaper2/weic2205a.jpg" alt="The Cosmic Cliffs in the Carina Nebula, photographed by the James Webb Space Telescope"><span class="photo-tag">02 / COSMOS</span></a><div class="story-meta">ASTRONOMY · 5 MIN READ</div><h3><a href="#cosmic-cliffs">Where stars are born.</a></h3><p>Inside vast clouds of gas and dust, gravity gathers matter into new stars.</p><a class="read-link" href="#cosmic-cliffs">EXPLORE <span>↗</span></a></article>
+    </div>
+  </section>
+
+  <section class="article-section" id="black-hole">
+    <div class="article-label"><span class="eyebrow">01 / THE FEATURE</span><span class="article-category">SPACE · M87*</span></div>
+    <div class="article-layout"><div class="article-title"><h2>A black hole,<br><em>made visible.</em></h2><p class="standfirst">The first image of a black hole changed how we see one of the most extreme objects in the universe.</p></div><div class="article-body"><p>Black holes are regions of space where gravity is so strong that, beyond a boundary called the event horizon, not even light can escape. That makes the black hole itself impossible to photograph in the ordinary sense.</p><p>What the Event Horizon Telescope captured in April 2019 was the shadow of the supermassive black hole at the centre of the galaxy Messier 87 (M87). The bright ring is radiation from hot gas around it. The dark centre is the black hole's shadow.</p><div class="fact-strip"><div><strong>6.5 billion</strong><span>solar masses — estimated mass of M87*</span></div><div><strong>2019</strong><span>year the first image was released</span></div><div><strong>8</strong><span>radio observatories linked around Earth</span></div></div><p>The image was possible because observatories across the planet worked together as one Earth-sized virtual telescope. Instead of one enormous mirror, the team combined measurements from distant radio telescopes using a technique called very-long-baseline interferometry.</p><a class="source-link" href="https://science.nasa.gov/resource/first-image-of-a-black-hole/" target="_blank" rel="noreferrer">SOURCE: NASA — FIRST IMAGE OF A BLACK HOLE ↗</a></div></div>
+  </section>
+
+  <section class="article-section ocean-article" id="deep-ocean">
+    <div class="article-label"><span class="eyebrow">02 / BELOW THE SURFACE</span><span class="article-category">OCEAN · HYDROTHERMAL VENTS</span></div>
+    <div class="wide-image"><img src="https://manoa.hawaii.edu/exploringourfluidearth/sites/default/files/M2U2-Fig2-3C%20Black%20Smoker.jpg" alt="A black smoker hydrothermal vent surrounded by tube worms on the ocean floor"><span>HYDROTHERMAL VENT — DEEP PACIFIC OCEAN</span></div>
+    <div class="article-layout"><div class="article-title"><h2>An ecosystem<br><em>in the dark.</em></h2><p class="standfirst">Far below the reach of sunlight, life gathers around cracks in the ocean floor.</p></div><div class="article-body"><p>Hydrothermal vents form where seawater moves through cracks in the ocean crust, is heated by hot rock and rises back into the sea carrying dissolved minerals. When the hot fluid meets cold seawater, minerals can precipitate and build chimney-like structures known as black smokers.</p><p>These places host unusual communities, including tube worms, clams and microorganisms. At the base of many vent food webs are microbes that use chemical energy from compounds such as hydrogen sulfide to produce organic matter. This process is called chemosynthesis.</p><p>It is a striking reminder that ecosystems do not all depend on sunlight in the same way. The deep sea is not empty: it contains habitats shaped by geology, chemistry and life adapting to extreme conditions.</p><a class="source-link" href="https://www.nsf.gov/science-matters/exploring-undiscovered-country-deep-ocean" target="_blank" rel="noreferrer">SOURCE: NATIONAL SCIENCE FOUNDATION — THE DEEP OCEAN ↗</a></div></div>
+  </section>
+
+  <section class="article-section nebula-article" id="cosmic-cliffs">
+    <div class="article-label"><span class="eyebrow">03 / STELLAR NURSERIES</span><span class="article-category">COSMOS · CARINA NEBULA</span></div>
+    <div class="nebula-image"><img src="https://cdn.esawebb.org/archives/images/wallpaper2/weic2205a.jpg" alt="Cosmic Cliffs in the Carina Nebula observed by the James Webb Space Telescope"></div>
+    <div class="article-layout"><div class="article-title"><h2>Inside a stellar<br><em>nursery.</em></h2><p class="standfirst">The Cosmic Cliffs reveal a region where young stars are shaping the clouds around them.</p></div><div class="article-body"><p>The Cosmic Cliffs are part of the Carina Nebula, a star-forming region about 7,600 light-years from Earth. The James Webb Space Telescope observed this region in infrared light, allowing it to see through some of the dust that hides young stars from visible-light telescopes.</p><p>The landscape-like edge is the boundary of a cavity carved into the gas by intense radiation and stellar winds from hot, young stars. The bright points and jets visible in the image help astronomers study how stars form and influence their surroundings.</p><a class="source-link" href="https://esawebb.org/images/weic2205a/" target="_blank" rel="noreferrer">SOURCE: ESA / WEBB — COSMIC CLIFFS ↗</a></div></div>
+  </section>
+
+  <section class="closing" id="fieldnotes"><span class="eyebrow">FIELD NOTES</span><h2>Look at the ordinary.<br><em>Find the extraordinary.</em></h2><p>New stories will be added as we explore more of the real world — from the smallest structures to the largest cosmic scales.</p><a href="#home" class="text-link">BACK TO THE BEGINNING ↑</a></section>
 </main>
+<footer class="site-footer" id="about"><a class="wordmark" href="#home">PLAYGROUND<span>®</span></a><p>A visual journal about the real world.</p><span>FACTS FIRST. CURIOSITY ALWAYS.</span></footer>
 <script type="module" src="/src/main.js"></script>
-</div>
 </body></html>
