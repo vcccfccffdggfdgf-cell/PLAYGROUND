@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090b0e" />
+    <meta name="description" content="An interactive digital laboratory for exploring matter, gravity, motion, and waves." />
+    <title>PLAYGROUND — Interactive Digital Laboratory</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="PLAYGROUND home"><span class="brand-mark">P</span><span>PLAYGROUND</span></a>
+        <div class="top-meta"><span class="live-dot"></span><span>LIVE SIMULATION</span><span class="meta-divider"></span><span id="fps">-- FPS</span></div>
+      </header>
+      <main class="layout">
+        <section class="intro">
+          <div class="eyebrow"><span>01</span> THE INTERACTIVE LAB</div>
+          <h1>Reality, <em>in motion.</em></h1>
+          <p>Explore the invisible forces shaping the world. Touch, pull, disturb, and observe a living system responding in real time.</p>
+        </section>
+        <section class="workspace" aria-label="Interactive experiment">
+          <div class="canvas-wrap">
+            <canvas id="universe" aria-label="Interactive particle simulation"></canvas>
+            <div class="canvas-overlay"><span id="experiment-label">MATTER FIELD</span><span>DRAG TO INTERACT</span></div>
+            <div class="center-hint" id="hint">Touch anywhere to disturb the field</div>
+          </div>
+          <aside class="control-panel">
+            <div class="panel-heading"><div><span class="eyebrow">EXPERIMENT 001</span><h2 id="panel-title">Matter field</h2></div><span class="status-pill">ACTIVE</span></div>
+            <p class="panel-copy" id="panel-copy">A cloud of particles reacts to your presence. Pull them together or push them away.</p>
+            <div class="control-group">
+              <label for="mode">FIELD BEHAVIOUR</label>
+              <div class="mode-switch" id="mode-switch">
+                <button class="mode-btn active" data-mode="attract">Attract</button>
+                <button class="mode-btn" data-mode="repel">Repel</button>
+                <button class="mode-btn" data-mode="orbit">Orbit</button>
+              </div>
+            </div>
+            <div class="control-group">
+              <div class="range-label"><label for="force">FORCE</label><output id="force-value">55%</output></div>
+              <input id="force" type="range" min="10" max="100" value="55" />
+            </div>
+            <div class="control-group">
+              <div class="range-label"><label for="density">PARTICLE DENSITY</label><output id="density-value">65%</output></div>
+              <input id="density" type="range" min="20" max="100" value="65" />
+            </div>
+            <div class="experiment-list">
+              <div class="list-title">OTHER EXPERIMENTS</div>
+              <button class="experiment active" data-experiment="matter"><span class="exp-number">01</span><span><b>Matter field</b><small>Particle interaction</small></span><span class="exp-arrow">↗</span></button>
+              <button class="experiment" data-experiment="gravity"><span class="exp-number">02</span><span><b>Gravity well</b><small>Orbital mechanics</small></span><span class="exp-arrow">↗</span></button>
+              <button class="experiment" data-experiment="waves"><span class="exp-number">03</span><span><b>Wave engine</b><small>Wave propagation</small></span><span class="exp-arrow">↗</span></button>
+            </div>
+            <div class="panel-footer"><button id="reset" class="reset-btn">↺ &nbsp; Reset experiment</button><span>ADAPTIVE RENDERING</span></div>
+          </aside>
+        </section>
+        <footer class="footer"><span>PLAYGROUND® — A DIGITAL EXPLORATION SPACE</span><span>BUILT TO BE TOUCHED.</span></footer>
+      </main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
