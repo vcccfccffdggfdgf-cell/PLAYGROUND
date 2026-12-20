@@ -22,3 +22,6 @@ npm run build
 ```
 
 The production output is generated in `dist/`. Deploy with a static hosting provider such as Cloudflare Pages using `npm run build` and `dist` as the build output directory.
+
+## Hosting
+Cloudflare Pages is connected to this GitHub repository. Commits to `main` trigger production builds automatically.
