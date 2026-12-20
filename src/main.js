@@ -1,119 +1,49 @@
 import './style.css';
-
-const canvas = document.querySelector('#universe');
-const ctx = canvas.getContext('2d', { alpha: false });
-const fpsEl = document.querySelector('#fps');
-const hint = document.querySelector('#hint');
-const forceInput = document.querySelector('#force');
-const densityInput = document.querySelector('#density');
-const forceValue = document.querySelector('#force-value');
-const densityValue = document.querySelector('#density-value');
-
-let width = 0, height = 0, particles = [], pointer = { x: -9999, y: -9999, down: false };
-let experiment = 'matter', mode = 'attract', force = .55, density = .65, lastTime = 0, frameCount = 0, fpsTime = 0;
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const rand = (a,b) => Math.random() * (b-a) + a;
-
-function resize() {
-  const rect = canvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  width = rect.width; height = rect.height;
-  canvas.width = Math.round(width*dpr); canvas.height = Math.round(height*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  createParticles();
-}
-function createParticles() {
-  const area = width*height;
-  const count = Math.max(35, Math.min(230, Math.round(area/5200*density*1.6)));
-  particles = Array.from({length:count}, (_,i) => {
-    const a = rand(0,Math.PI*2), r = rand(20,Math.min(width,height)*.46);
-    return {x:width/2+Math.cos(a)*r,y:height/2+Math.sin(a)*r,vx:rand(-.25,.25),vy:rand(-.25,.25),r:rand(1,2.4),phase:rand(0,8),seed:i};
-  });
-}
-function setExperiment(next) {
-  experiment = next;
-  const config = {
-    matter:['Matter field','A cloud of particles reacts to your presence. Pull them together or push them away.','MATTER FIELD'],
-    gravity:['Gravity well','Watch particles bend around an invisible centre of mass and settle into orbital paths.','GRAVITY WELL'],
-    waves:['Wave engine','Send ripples through the field. Each particle passes the disturbance to its neighbours.','WAVE ENGINE']
-  }[next];
-  document.querySelector('#panel-title').textContent = config[0];
-  document.querySelector('#panel-copy').textContent = config[1];
-  document.querySelector('#experiment-label').textContent = config[2];
-  document.querySelectorAll('.experiment').forEach(b=>b.classList.toggle('active',b.dataset.experiment===next));
-  hint.textContent = next==='waves' ? 'Tap or drag to send a ripple' : next==='gravity' ? 'Move to bend the gravitational field' : 'Touch anywhere to disturb the field';
-  createParticles();
-}
-function pointerMove(e) {
-  const r=canvas.getBoundingClientRect(); pointer.x=e.clientX-r.left; pointer.y=e.clientY-r.top;
-  if(pointer.down) hint.style.opacity='0';
-}
-canvas.addEventListener('pointerdown',e=>{pointer.down=true;canvas.setPointerCapture(e.pointerId);pointerMove(e);hint.style.opacity='0';});
-canvas.addEventListener('pointermove',pointerMove);
-canvas.addEventListener('pointerup',()=>{pointer.down=false;});
-canvas.addEventListener('pointercancel',()=>{pointer.down=false;});
-canvas.addEventListener('pointerleave',()=>{if(!pointer.down){pointer.x=-9999;pointer.y=-9999;}});
-function update(dt,time) {
-  const cx=width/2, cy=height/2, step=Math.min(dt/16.67,2);
-  for(const p of particles){
-    if(experiment==='gravity'){
-      const dx=cx-p.x,dy=cy-p.y,d=Math.max(35,Math.hypot(dx,dy));
-      const g=force*0.12/(d/100);
-      p.vx+=(-dy/d)*g*step + dx/d*g*.24*step;
-      p.vy+=(dx/d)*g*step + dy/d*g*.24*step;
-    } else if(experiment==='waves'){
-      const wave=Math.sin(Math.hypot(p.x-cx,p.y-cy)*.045-time*.003)*.035*force;
-      p.vx+=(p.x-cx)*wave*.01*step;p.vy+=(p.y-cy)*wave*.01*step;
-    } else {
-      const dx=pointer.x-p.x,dy=pointer.y-p.y,d=Math.max(12,Math.hypot(dx,dy));
-      if(d<190){const sign=mode==='repel'?-1:1;const pull=force*.19*(1-d/190)/d;
-        if(mode==='orbit'){p.vx+=(-dy/d)*pull*13*step;p.vy+=(dx/d)*pull*13*step;}
-        else {p.vx+=dx*pull*sign*step;p.vy+=dy*pull*sign*step;}
-      }
-    }
-    p.vx+=(cx-p.x)*.000035*step;p.vy+=(cy-p.y)*.000035*step;
-    p.vx*=.992;p.vy*=.992;p.x+=p.vx*step;p.y+=p.vy*step;
-    const margin=18;
-    if(p.x<margin||p.x>width-margin)p.vx*=-.85;
-    if(p.y<margin||p.y>height-margin)p.vy*=-.85;
-    p.x=Math.max(margin,Math.min(width-margin,p.x));p.y=Math.max(margin,Math.min(height-margin,p.y));
-  }
-}
-function draw(time) {
-  ctx.fillStyle='#090f15';ctx.fillRect(0,0,width,height);
-  const cx=width/2,cy=height/2;
-  const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.min(width,height)*.55);
-  glow.addColorStop(0,'rgba(39,87,119,.15)');glow.addColorStop(1,'rgba(7,12,17,0)');
-  ctx.fillStyle=glow;ctx.fillRect(0,0,width,height);
-  if(experiment==='gravity'||experiment==='waves'){
-    ctx.beginPath();ctx.arc(cx,cy,Math.min(width,height)*.22,0,Math.PI*2);ctx.strokeStyle='rgba(117,183,224,.10)';ctx.lineWidth=1;ctx.stroke();
-    ctx.beginPath();ctx.arc(cx,cy,Math.min(width,height)*.36,0,Math.PI*2);ctx.strokeStyle='rgba(117,183,224,.06)';ctx.stroke();
-  }
-  for(let i=0;i<particles.length;i++){
-    const p=particles[i];
-    for(let j=i+1;j<particles.length;j++){
-      const q=particles[j],dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy;
-      if(d2<7600){const alpha=(1-Math.sqrt(d2)/88)*.17;ctx.strokeStyle=`rgba(119,185,226,${alpha})`;ctx.lineWidth=.65;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
-    }
-  }
-  for(const p of particles){
-    const pulse=1+Math.sin(time*.001+p.phase)*.18;
-    ctx.beginPath();ctx.arc(p.x,p.y,p.r*pulse,0,Math.PI*2);
-    ctx.fillStyle=p.seed%7===0?'#b8e4ff':'#76b9e8';ctx.shadowColor='#69b9f4';ctx.shadowBlur=8;ctx.fill();ctx.shadowBlur=0;
-  }
-  if(experiment==='gravity'){ctx.beginPath();ctx.arc(cx,cy,4,0,Math.PI*2);ctx.fillStyle='#d5efff';ctx.fill();}
-}
-function loop(t) {
-  if(!lastTime)lastTime=t;const dt=t-lastTime;lastTime=t;
-  update(dt,t);draw(t);frameCount++;
-  if(t-fpsTime>600){fpsEl.textContent=`${Math.round(frameCount*1000/(t-fpsTime))} FPS`;fpsTime=t;frameCount=0;}
-  if(!reducedMotion)requestAnimationFrame(loop);
-}
-function start(){resize();draw(0);if(!reducedMotion)requestAnimationFrame(loop);}
-document.querySelectorAll('.experiment').forEach(b=>b.addEventListener('click',()=>setExperiment(b.dataset.experiment)));
-document.querySelectorAll('.mode-btn').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;document.querySelectorAll('.mode-btn').forEach(x=>x.classList.toggle('active',x===b));}));
-forceInput.addEventListener('input',()=>{force=Number(forceInput.value)/100;forceValue.value=`${forceInput.value}%`;});
-densityInput.addEventListener('input',()=>{density=Number(densityInput.value)/100;densityValue.value=`${densityInput.value}%`;createParticles();});
-document.querySelector('#reset').addEventListener('click',()=>{pointer.x=-9999;pointer.y=-9999;createParticles();hint.style.opacity='1';});
-window.addEventListener('resize',resize,{passive:true});
-start();
+const canvas=document.querySelector('#lab-canvas'),ctx=canvas.getContext('2d');
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],rand=(a,b)=>Math.random()*(b-a)+a;
+let W=0,H=0,dpr=1,lab='molecule',selected='C',atoms=[],history=[],bonds=[],crystal={material:'ice',growth:48,symmetry:6,seeds:[{x:.5,y:.5}]},waves={type:'radial',amplitude:55,frequency:4,pulses:[],paused:false},pointer={x:-1000,y:-1000,down:false},last=0,frames=0,fpsTime=0;
+const colors={C:'#9db5c8',O:'#ff887d',H:'#e7edf3',N:'#8caaff'};
+function resize(){const r=canvas.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw(performance.now());}
+function snapshot(){history.push(JSON.stringify(atoms));if(history.length>30)history.shift();}
+function makeAtom(el,x,y){return {el,x,y,id:Math.random().toString(36).slice(2)};}
+function updateBonds(){bonds=[];const max={C:94,O:78,H:68,N:82};for(let i=0;i<atoms.length;i++)for(let j=i+1;j<atoms.length;j++){const a=atoms[i],b=atoms[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<max[a.el]&&d<max[b.el])bonds.push([i,j]);}}
+function updateReadout(){ $('#atom-count').textContent=atoms.length;$('#bond-count').textContent=bonds.length;const el=atoms.map(a=>a.el).sort().join('');$('#structure-name').textContent=!atoms.length?'Empty':el==='HHO'?'Water':el==='COO'?'Carbon dioxide':el==='CHHHH'?'Methane':atoms.length===12?'Aromatic ring':'Custom form';}
+function loadPreset(key){snapshot();const cx=W/2,cy=H/2,s=54;const layouts={water:[['O',0,0],['H',-s*.95,s*.75],['H',s*.95,s*.75]],co2:[['O',-s*1.35,0],['C',0,0],['O',s*1.35,0]],methane:[['C',0,0],['H',0,-s*1.35],['H',s*1.25,s*.55],['H',-s*1.25,s*.55],['H',0,s*1.35]],benzene:Array.from({length:6},(_,i)=>['C',Math.cos(i*Math.PI/3)*s*1.4,Math.sin(i*Math.PI/3)*s*1.4]).concat(Array.from({length:6},(_,i)=>['H',Math.cos(i*Math.PI/3)*s*2.35,Math.sin(i*Math.PI/3)*s*2.35]))};atoms=layouts[key].map(([el,x,y])=>makeAtom(el,cx+x,cy+y));updateBonds();updateReadout();draw(performance.now());}
+function drawMolecule(){ctx.strokeStyle='rgba(137,174,201,.055)';ctx.lineWidth=1;for(let x=0;x<W;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}for(let y=0;y<H;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+for(const [i,j] of bonds){const a=atoms[i],b=atoms[j];ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle='rgba(146,190,220,.25)';ctx.lineWidth=8;ctx.stroke();ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle='rgba(185,218,241,.82)';ctx.lineWidth=2;ctx.stroke();}
+for(const a of atoms){const r=a.el==='H'?13:a.el==='C'?21:19,g=ctx.createRadialGradient(a.x-r*.3,a.y-r*.35,2,a.x,a.y,r*1.3);g.addColorStop(0,'#fff');g.addColorStop(.2,colors[a.el]);g.addColorStop(1,'#24313e');ctx.beginPath();ctx.arc(a.x,a.y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.shadowColor=colors[a.el];ctx.shadowBlur=18;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.62)';ctx.stroke();ctx.fillStyle='#101923';ctx.font='700 12px Manrope';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.el,a.x,a.y+1);}
+if(!atoms.length){ctx.textAlign='center';ctx.fillStyle='rgba(185,204,220,.5)';ctx.font='12px Manrope';ctx.fillText('PLACE YOUR FIRST ATOM',W/2,H/2-5);ctx.font='10px monospace';ctx.fillText('SELECT AN ELEMENT IN THE CONTROL DECK',W/2,H/2+17);}}
+function polygon(cx,cy,r,n,rotation=0){ctx.beginPath();for(let i=0;i<n;i++){const a=rotation+i*Math.PI*2/n,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();}
+function drawCrystal(t){const n=crystal.symmetry,scale=Math.min(W,H)*(.12+crystal.growth/100*.37),cx=W/2,cy=H/2;for(let layer=5;layer>=0;layer--){polygon(cx,cy,scale*(.28+layer*.145),n,Math.PI/n);ctx.fillStyle=layer%2?'rgba(98,164,203,.035)':'rgba(119,193,228,.055)';ctx.fill();ctx.strokeStyle='rgba(139,203,235,.22)';ctx.stroke();}
+const spacing=crystal.material==='salt'?22:crystal.material==='metal'?15:25;let count=0;for(let q=-14;q<=14;q++)for(let r=-14;r<=14;r++){const x=cx+(q+r*.5)*spacing,y=cy+r*spacing*.866,dx=x-cx,dy=y-cy,ang=Math.atan2(dy,dx),edge=scale*(.75+.1*Math.cos(n*ang));if(Math.hypot(dx,dy)<edge){count++;const z=(Math.sin(q*2.1+r*1.7+t*.0005)+1)/2;ctx.beginPath();ctx.arc(x,y,crystal.material==='metal'?3.4:3+z*2.4,0,Math.PI*2);ctx.fillStyle=crystal.material==='salt'?(count%2?'#e7d8b8':'#8cb9df'):crystal.material==='metal'?'#b8c5d0':'rgba(175,220,245,.94)';ctx.shadowColor='#7ccaff';ctx.shadowBlur=7;ctx.fill();ctx.shadowBlur=0;}}
+for(const s of crystal.seeds){ctx.beginPath();ctx.arc(s.x*W,s.y*H,6,0,Math.PI*2);ctx.fillStyle='#fff';ctx.shadowColor='#8bd2ff';ctx.shadowBlur=18;ctx.fill();ctx.shadowBlur=0;}
+$('#cell-count').textContent=count;$('#layer-count').textContent=Math.max(1,Math.round(crystal.growth/13));$('#crystal-form').textContent=crystal.material==='ice'?'Hexagonal':crystal.material==='salt'?'Cubic':'Metallic';}
+function waveHeight(x,y,t){const cx=W/2,cy=H/2;let v=0;for(const p of waves.pulses){const d=Math.hypot(x-p.x,y-p.y),age=t-p.time,front=d-age*.22;v+=Math.sin(front*waves.frequency*.055)*Math.exp(-Math.abs(front)*.006)*Math.exp(-age/7500);}if(waves.type==='spiral'){const d=Math.hypot(x-cx,y-cy),a=Math.atan2(y-cy,x-cx);v+=Math.sin(d*.045-a*4-t*.001)*.5;}if(waves.type==='interference')v+=Math.sin(x*.035+t*.0015)*Math.cos(y*.035-t*.0012)*.5;return v*waves.amplitude/55;}
+function drawWaves(t){const step=Math.max(9,Math.round(Math.min(W,H)/48));ctx.lineWidth=1;for(let y=0;y<=H;y+=step){ctx.beginPath();for(let x=0;x<=W;x+=step){const yy=y+waveHeight(x,y,t)*13;if(!x)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);}ctx.strokeStyle='rgba(105,185,231,.23)';ctx.stroke();}for(let x=0;x<=W;x+=step){ctx.beginPath();for(let y=0;y<=H;y+=step){const xx=x+waveHeight(x,y,t)*13;if(!y)ctx.moveTo(xx,y);else ctx.lineTo(xx,y);}ctx.strokeStyle='rgba(144,205,238,.15)';ctx.stroke();}for(const p of waves.pulses){const age=t-p.time,r=age*.22;if(r<Math.max(W,H)*1.5){ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.strokeStyle='rgba(145,211,247,'+Math.max(0,.35-age/9000)+')';ctx.lineWidth=1.5;ctx.stroke();}}$('#pulse-count').textContent=waves.pulses.length;$('#energy-readout').textContent=waves.amplitude+'%';$('#wave-name').textContent=waves.type==='radial'?'Radial':waves.type==='spiral'?'Spiral':'Interference';}
+function draw(t=0){ctx.clearRect(0,0,W,H);const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#0d1822');bg.addColorStop(.55,'#0a1119');bg.addColorStop(1,'#0b1017');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);const glow=ctx.createRadialGradient(W*.5,H*.48,0,W*.5,H*.48,Math.max(W,H)*.65);glow.addColorStop(0,'rgba(40,102,142,.15)');glow.addColorStop(1,'rgba(5,10,15,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);if(lab==='molecule')drawMolecule();else if(lab==='crystal')drawCrystal(t);else drawWaves(t);}
+function setLab(next){lab=next;$$('.lab-tab').forEach(b=>b.classList.toggle('active',b.dataset.lab===next));const c={molecule:['01','Molecule studio','MOLECULAR CONSTRUCTION','Choose an atom, then tap the work surface to place it.','Atoms snap together when they are close enough to bond.','Build a molecule','Choose an element and place it on the surface. Bring atoms close to form bonds and discover the structure you made.'],crystal:['02','Crystal growth','CRYSTAL LATTICE','Tap the surface to plant a new growth seed.','Change the material, symmetry and growth to reshape the crystal.','Grow a crystal','A crystal is a pattern repeated in space. Change its rules and watch a new structure emerge.'],waves:['03','Wave sculptor','WAVE TOPOGRAPHY','Tap or drag across the surface to send energy through the field.','Each pulse changes the surface. Combine pulses to create interference patterns.','Sculpt a wave field','Choose a wave behaviour, then send pulses into the surface. Change amplitude and frequency as the field evolves.']}[next];$('#stage-index').textContent='EXPERIMENT '+c[0];$('#stage-title').textContent=c[1];$('#stage-label').textContent=c[2];$('#stage-tip').textContent=c[3];$('#stage-caption').textContent=c[4];$('#tool-title').textContent=c[5];$('#tool-copy').textContent=c[6];$('#molecule-tools').hidden=next!=='molecule';$('#crystal-tools').hidden=next!=='crystal';$('#wave-tools').hidden=next!=='waves';$('#stage-coordinates').textContent=next==='molecule'?'FIELD 01 · 2D':next==='crystal'?'LATTICE · 2D':'WAVE FIELD · 2D';draw(performance.now());}
+function point(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
+canvas.addEventListener('pointerdown',e=>{pointer.down=true;canvas.setPointerCapture(e.pointerId);const p=point(e);pointer.x=p.x;pointer.y=p.y;if(lab==='molecule'){snapshot();const near=atoms.find(a=>Math.hypot(a.x-p.x,a.y-p.y)<25);if(near)pointer.drag=near.id;else{atoms.push(makeAtom(selected,p.x,p.y));updateBonds();updateReadout();}}else if(lab==='crystal'){crystal.seeds.push({x:p.x/W,y:p.y/H});crystal.growth=Math.min(100,crystal.growth+5);$('#growth').value=crystal.growth;$('#growth-value').textContent=crystal.growth+'%';}else waves.pulses.push({x:p.x,y:p.y,time:performance.now()});draw(performance.now());});
+canvas.addEventListener('pointermove',e=>{const p=point(e);pointer.x=p.x;pointer.y=p.y;if(pointer.down&&lab==='molecule'&&pointer.drag){const a=atoms.find(x=>x.id===pointer.drag);if(a){a.x=p.x;a.y=p.y;updateBonds();updateReadout();}}else if(pointer.down&&lab==='waves'&&e.buttons&&(!waves.lastTouch||performance.now()-waves.lastTouch>180)){waves.pulses.push({x:p.x,y:p.y,time:performance.now()});waves.lastTouch=performance.now();}});
+function release(){pointer.down=false;pointer.drag=null;waves.lastTouch=0;updateBonds();updateReadout();draw(performance.now());}canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);
+$$('.lab-tab').forEach(b=>b.addEventListener('click',()=>setLab(b.dataset.lab)));
+$$('.atom-choice').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.atom;$$('.atom-choice').forEach(x=>x.classList.toggle('selected',x===b));}));
+$$('.preset').forEach(b=>b.addEventListener('click',()=>loadPreset(b.dataset.preset)));
+$('#add-atom').addEventListener('click',()=>{snapshot();atoms.push(makeAtom(selected,W/2+rand(-40,40),H/2+rand(-35,35)));updateBonds();updateReadout();draw(performance.now());});
+$('#undo').addEventListener('click',()=>{if(history.length){atoms=JSON.parse(history.pop());updateBonds();updateReadout();draw(performance.now());}});
+$('#clear').addEventListener('click',()=>{snapshot();atoms=[];bonds=[];updateReadout();draw(performance.now());});
+$$('.material').forEach(b=>b.addEventListener('click',()=>{crystal.material=b.dataset.material;$$('.material').forEach(x=>x.classList.toggle('selected',x===b));draw(performance.now());}));
+$('#growth').addEventListener('input',e=>{crystal.growth=+e.target.value;$('#growth-value').textContent=e.target.value+'%';draw(performance.now());});
+$('#symmetry').addEventListener('input',e=>{crystal.symmetry=+e.target.value;$('#symmetry-value').textContent=e.target.value+' SIDES';draw(performance.now());});
+$('#grow-crystal').addEventListener('click',()=>{crystal.growth=Math.min(100,crystal.growth+12);$('#growth').value=crystal.growth;$('#growth-value').textContent=crystal.growth+'%';draw(performance.now());});
+$('#crystal-seed').addEventListener('click',()=>{crystal.seeds.push({x:rand(.2,.8),y:rand(.2,.8)});draw(performance.now());});
+$('#crystal-reset').addEventListener('click',()=>{crystal.growth=10;crystal.seeds=[{x:.5,y:.5}];$('#growth').value=10;$('#growth-value').textContent='10%';draw(performance.now());});
+$$('.wave-option').forEach(b=>b.addEventListener('click',()=>{waves.type=b.dataset.wave;$$('.wave-option').forEach(x=>x.classList.toggle('selected',x===b));draw(performance.now());}));
+$('#amplitude').addEventListener('input',e=>{waves.amplitude=+e.target.value;$('#amplitude-value').textContent=e.target.value+'%';$('#energy-readout').textContent=e.target.value+'%';});
+$('#frequency').addEventListener('input',e=>{waves.frequency=+e.target.value;$('#frequency-value').textContent=(+e.target.value).toFixed(1);});
+$('#send-wave').addEventListener('click',()=>{waves.pulses.push({x:W/2,y:H/2,time:performance.now()});draw(performance.now());});
+$('#wave-pause').addEventListener('click',e=>{waves.paused=!waves.paused;e.currentTarget.textContent=waves.paused?'▶ Resume motion':'Ⅱ Pause motion';});
+$('#wave-clear').addEventListener('click',()=>{waves.pulses=[];draw(performance.now());});
+$('#center-view').addEventListener('click',()=>{if(lab==='molecule'&&atoms.length){const cx=atoms.reduce((s,a)=>s+a.x,0)/atoms.length,cy=atoms.reduce((s,a)=>s+a.y,0)/atoms.length,dx=W/2-cx,dy=H/2-cy;atoms.forEach(a=>{a.x+=dx;a.y+=dy;});updateBonds();updateReadout();}else if(lab==='crystal')crystal.seeds=[{x:.5,y:.5}];else if(lab==='waves')waves.pulses.push({x:W/2,y:H/2,time:performance.now()});draw(performance.now());});
+function loop(t){if(lab==='waves'&&!waves.paused){draw(t);waves.pulses=waves.pulses.filter(p=>t-p.time<13000);}else if(lab==='crystal')draw(t);frames++;if(t-fpsTime>800){$('#fps').textContent=Math.round(frames*1000/(t-fpsTime))+' FPS';frames=0;fpsTime=t;}requestAnimationFrame(loop);}
+window.addEventListener('resize',resize,{passive:true});resize();updateReadout();requestAnimationFrame(loop);
