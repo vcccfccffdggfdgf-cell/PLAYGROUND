@@ -1,54 +1,18 @@
 import './style.css';
-const canvas=document.querySelector('#lab-canvas'),ctx=canvas.getContext('2d');
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],rand=(a,b)=>Math.random()*(b-a)+a;
-let W=0,H=0,dpr=1,lab='molecule',selected='C',atoms=[],history=[],bonds=[],crystal={material:'ice',growth:48,symmetry:6,seeds:[{x:.5,y:.5}]},waves={type:'radial',amplitude:55,frequency:4,pulses:[],paused:false},pointer={x:-1000,y:-1000,down:false},frames=0,fpsTime=0,raf=0,lastPaint=0,dirty=true;
-const colors={C:'#9db5c8',O:'#ff887d',H:'#e7edf3',N:'#8caaff'};
-function resize(){const r=canvas.getBoundingClientRect();W=r.width;H=r.height;dpr=Math.min(devicePixelRatio||1,1);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);invalidate();}
-function snapshot(){history.push(JSON.stringify(atoms));if(history.length>30)history.shift();}
-function makeAtom(el,x,y){return {el,x,y,id:Math.random().toString(36).slice(2)};}
-function updateBonds(){bonds=[];const max={C:94,O:78,H:68,N:82};for(let i=0;i<atoms.length;i++)for(let j=i+1;j<atoms.length;j++){const a=atoms[i],b=atoms[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<max[a.el]&&d<max[b.el])bonds.push([i,j]);}}
-function updateReadout(){ $('#atom-count').textContent=atoms.length;$('#bond-count').textContent=bonds.length;const el=atoms.map(a=>a.el).sort().join('');$('#structure-name').textContent=!atoms.length?'Empty':el==='HHO'?'Water':el==='COO'?'Carbon dioxide':el==='CHHHH'?'Methane':atoms.length===12?'Aromatic ring':'Custom form';}
-function loadPreset(key){snapshot();const cx=W/2,cy=H/2,s=54;const layouts={water:[['O',0,0],['H',-s*.95,s*.75],['H',s*.95,s*.75]],co2:[['O',-s*1.35,0],['C',0,0],['O',s*1.35,0]],methane:[['C',0,0],['H',0,-s*1.35],['H',s*1.25,s*.55],['H',-s*1.25,s*.55],['H',0,s*1.35]],benzene:Array.from({length:6},(_,i)=>['C',Math.cos(i*Math.PI/3)*s*1.4,Math.sin(i*Math.PI/3)*s*1.4]).concat(Array.from({length:6},(_,i)=>['H',Math.cos(i*Math.PI/3)*s*2.35,Math.sin(i*Math.PI/3)*s*2.35]))};atoms=layouts[key].map(([el,x,y])=>makeAtom(el,cx+x,cy+y));updateBonds();updateReadout();invalidate();}
-function drawMolecule(){ctx.strokeStyle='rgba(137,174,201,.055)';ctx.lineWidth=1;for(let x=0;x<W;x+=32){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}for(let y=0;y<H;y+=32){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-for(const [i,j] of bonds){const a=atoms[i],b=atoms[j];ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle='rgba(146,190,220,.25)';ctx.lineWidth=8;ctx.stroke();ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle='rgba(185,218,241,.82)';ctx.lineWidth=2;ctx.stroke();}
-for(const a of atoms){const r=a.el==='H'?13:a.el==='C'?21:19,g=ctx.createRadialGradient(a.x-r*.3,a.y-r*.35,2,a.x,a.y,r*1.3);g.addColorStop(0,'#fff');g.addColorStop(.2,colors[a.el]);g.addColorStop(1,'#24313e');ctx.beginPath();ctx.arc(a.x,a.y,r,0,Math.PI*2);ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.62)';ctx.stroke();ctx.fillStyle='#101923';ctx.font='700 12px Manrope';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.el,a.x,a.y+1);}
-if(!atoms.length){ctx.textAlign='center';ctx.fillStyle='rgba(185,204,220,.5)';ctx.font='12px Manrope';ctx.fillText('PLACE YOUR FIRST ATOM',W/2,H/2-5);ctx.font='10px monospace';ctx.fillText('SELECT AN ELEMENT IN THE CONTROL DECK',W/2,H/2+17);}}
-function polygon(cx,cy,r,n,rotation=0){ctx.beginPath();for(let i=0;i<n;i++){const a=rotation+i*Math.PI*2/n,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.closePath();}
-function drawCrystal(t){const n=crystal.symmetry,scale=Math.min(W,H)*(.12+crystal.growth/100*.37),cx=W/2,cy=H/2;for(let layer=5;layer>=0;layer--){polygon(cx,cy,scale*(.28+layer*.145),n,Math.PI/n);ctx.fillStyle=layer%2?'rgba(98,164,203,.035)':'rgba(119,193,228,.055)';ctx.fill();ctx.strokeStyle='rgba(139,203,235,.22)';ctx.stroke();}
-const spacing=crystal.material==='salt'?22:crystal.material==='metal'?15:25;let count=0;for(let q=-14;q<=14;q++)for(let r=-14;r<=14;r++){const x=cx+(q+r*.5)*spacing,y=cy+r*spacing*.866,dx=x-cx,dy=y-cy,ang=Math.atan2(dy,dx),edge=scale*(.75+.1*Math.cos(n*ang));if(Math.hypot(dx,dy)<edge){count++;const z=(Math.sin(q*2.1+r*1.7+t*.0005)+1)/2;ctx.beginPath();ctx.arc(x,y,crystal.material==='metal'?3.4:3+z*2.4,0,Math.PI*2);ctx.fillStyle=crystal.material==='salt'?(count%2?'#e7d8b8':'#8cb9df'):crystal.material==='metal'?'#b8c5d0':'rgba(175,220,245,.94)';ctx.fill();}}
-for(const s of crystal.seeds){ctx.beginPath();ctx.arc(s.x*W,s.y*H,6,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill();}
-$('#cell-count').textContent=count;$('#layer-count').textContent=Math.max(1,Math.round(crystal.growth/13));$('#crystal-form').textContent=crystal.material==='ice'?'Hexagonal':crystal.material==='salt'?'Cubic':'Metallic';}
-function waveHeight(x,y,t){const cx=W/2,cy=H/2;let v=0;for(const p of waves.pulses){const d=Math.hypot(x-p.x,y-p.y),age=t-p.time,front=d-age*.22;v+=Math.sin(front*waves.frequency*.055)*Math.exp(-Math.abs(front)*.006)*Math.exp(-age/7500);}if(waves.type==='spiral'){const d=Math.hypot(x-cx,y-cy),a=Math.atan2(y-cy,x-cx);v+=Math.sin(d*.045-a*4-t*.001)*.5;}if(waves.type==='interference')v+=Math.sin(x*.035+t*.0015)*Math.cos(y*.035-t*.0012)*.5;return v*waves.amplitude/55;}
-function drawWaves(t){const step=Math.max(9,Math.round(Math.min(W,H)/48));ctx.lineWidth=1;for(let y=0;y<=H;y+=step){ctx.beginPath();for(let x=0;x<=W;x+=step){const yy=y+waveHeight(x,y,t)*13;if(!x)ctx.moveTo(x,yy);else ctx.lineTo(x,yy);}ctx.strokeStyle='rgba(105,185,231,.23)';ctx.stroke();}for(let x=0;x<=W;x+=step){ctx.beginPath();for(let y=0;y<=H;y+=step){const xx=x+waveHeight(x,y,t)*13;if(!y)ctx.moveTo(xx,y);else ctx.lineTo(xx,y);}ctx.strokeStyle='rgba(144,205,238,.15)';ctx.stroke();}for(const p of waves.pulses){const age=t-p.time,r=age*.22;if(r<Math.max(W,H)*1.5){ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.strokeStyle='rgba(145,211,247,'+Math.max(0,.35-age/9000)+')';ctx.lineWidth=1.5;ctx.stroke();}}$('#pulse-count').textContent=waves.pulses.length;$('#energy-readout').textContent=waves.amplitude+'%';$('#wave-name').textContent=waves.type==='radial'?'Radial':waves.type==='spiral'?'Spiral':'Interference';}
-function draw(t=0){ctx.clearRect(0,0,W,H);const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#0d1822');bg.addColorStop(.55,'#0a1119');bg.addColorStop(1,'#0b1017');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);const glow=ctx.createRadialGradient(W*.5,H*.48,0,W*.5,H*.48,Math.max(W,H)*.65);glow.addColorStop(0,'rgba(40,102,142,.15)');glow.addColorStop(1,'rgba(5,10,15,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);if(lab==='molecule')drawMolecule();else if(lab==='crystal')drawCrystal(t);else drawWaves(t);}
-function setLab(next){lab=next;$$('.lab-tab').forEach(b=>b.classList.toggle('active',b.dataset.lab===next));const c={molecule:['01','Molecule studio','MOLECULAR CONSTRUCTION','Choose an atom, then tap the work surface to place it.','Atoms snap together when they are close enough to bond.','Build a molecule','Choose an element and place it on the surface. Bring atoms close to form bonds and discover the structure you made.'],crystal:['02','Crystal growth','CRYSTAL LATTICE','Tap the surface to plant a new growth seed.','Change the material, symmetry and growth to reshape the crystal.','Grow a crystal','A crystal is a pattern repeated in space. Change its rules and watch a new structure emerge.'],waves:['03','Wave sculptor','WAVE TOPOGRAPHY','Tap or drag across the surface to send energy through the field.','Each pulse changes the surface. Combine pulses to create interference patterns.','Sculpt a wave field','Choose a wave behaviour, then send pulses into the surface. Change amplitude and frequency as the field evolves.']}[next];$('#stage-index').textContent='EXPERIMENT '+c[0];$('#stage-title').textContent=c[1];$('#stage-label').textContent=c[2];$('#stage-tip').textContent=c[3];$('#stage-caption').textContent=c[4];$('#tool-title').textContent=c[5];$('#tool-copy').textContent=c[6];$('#molecule-tools').hidden=next!=='molecule';$('#crystal-tools').hidden=next!=='crystal';$('#wave-tools').hidden=next!=='waves';$('#stage-coordinates').textContent=next==='molecule'?'FIELD 01 · 2D':next==='crystal'?'LATTICE · 2D':'WAVE FIELD · 2D';invalidate();}
-function point(e){const r=canvas.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};}
-canvas.addEventListener('pointerdown',e=>{pointer.down=true;canvas.setPointerCapture(e.pointerId);const p=point(e);pointer.x=p.x;pointer.y=p.y;if(lab==='molecule'){snapshot();const near=atoms.find(a=>Math.hypot(a.x-p.x,a.y-p.y)<25);if(near)pointer.drag=near.id;else{atoms.push(makeAtom(selected,p.x,p.y));updateBonds();updateReadout();}}else if(lab==='crystal'){crystal.seeds.push({x:p.x/W,y:p.y/H});crystal.growth=Math.min(100,crystal.growth+5);$('#growth').value=crystal.growth;$('#growth-value').textContent=crystal.growth+'%';}else waves.pulses.push({x:p.x,y:p.y,time:performance.now()});invalidate();});
-canvas.addEventListener('pointermove',e=>{const p=point(e);pointer.x=p.x;pointer.y=p.y;if(pointer.down&&lab==='molecule'&&pointer.drag){const a=atoms.find(x=>x.id===pointer.drag);if(a){a.x=p.x;a.y=p.y;updateBonds();updateReadout();invalidate();}}else if(pointer.down&&lab==='waves'&&e.buttons&&(!waves.lastTouch||performance.now()-waves.lastTouch>180)){waves.pulses.push({x:p.x,y:p.y,time:performance.now()});waves.lastTouch=performance.now();}});
-function release(){pointer.down=false;pointer.drag=null;waves.lastTouch=0;updateBonds();updateReadout();invalidate();}canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);
-$$('.lab-tab').forEach(b=>b.addEventListener('click',()=>setLab(b.dataset.lab)));
-$$('.atom-choice').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.atom;$$('.atom-choice').forEach(x=>x.classList.toggle('selected',x===b));}));
-$$('.preset').forEach(b=>b.addEventListener('click',()=>loadPreset(b.dataset.preset)));
-$('#add-atom').addEventListener('click',()=>{snapshot();atoms.push(makeAtom(selected,W/2+rand(-40,40),H/2+rand(-35,35)));updateBonds();updateReadout();invalidate();});
-$('#undo').addEventListener('click',()=>{if(history.length){atoms=JSON.parse(history.pop());updateBonds();updateReadout();invalidate();}});
-$('#clear').addEventListener('click',()=>{snapshot();atoms=[];bonds=[];updateReadout();invalidate();});
-$$('.material').forEach(b=>b.addEventListener('click',()=>{crystal.material=b.dataset.material;$$('.material').forEach(x=>x.classList.toggle('selected',x===b));invalidate();}));
-$('#growth').addEventListener('input',e=>{crystal.growth=+e.target.value;$('#growth-value').textContent=e.target.value+'%';invalidate();});
-$('#symmetry').addEventListener('input',e=>{crystal.symmetry=+e.target.value;$('#symmetry-value').textContent=e.target.value+' SIDES';invalidate();});
-$('#grow-crystal').addEventListener('click',()=>{crystal.growth=Math.min(100,crystal.growth+12);$('#growth').value=crystal.growth;$('#growth-value').textContent=crystal.growth+'%';invalidate();});
-$('#crystal-seed').addEventListener('click',()=>{crystal.seeds.push({x:rand(.2,.8),y:rand(.2,.8)});invalidate();});
-$('#crystal-reset').addEventListener('click',()=>{crystal.growth=10;crystal.seeds=[{x:.5,y:.5}];$('#growth').value=10;$('#growth-value').textContent='10%';invalidate();});
-$$('.wave-option').forEach(b=>b.addEventListener('click',()=>{waves.type=b.dataset.wave;$$('.wave-option').forEach(x=>x.classList.toggle('selected',x===b));invalidate();}));
-$('#amplitude').addEventListener('input',e=>{waves.amplitude=+e.target.value;$('#amplitude-value').textContent=e.target.value+'%';$('#energy-readout').textContent=e.target.value+'%';invalidate();});
-$('#frequency').addEventListener('input',e=>{waves.frequency=+e.target.value;$('#frequency-value').textContent=(+e.target.value).toFixed(1);invalidate();});
-$('#send-wave').addEventListener('click',()=>{waves.pulses.push({x:W/2,y:H/2,time:performance.now()});invalidate();});
-$('#wave-pause').addEventListener('click',e=>{waves.paused=!waves.paused;e.currentTarget.textContent=waves.paused?'▶ Resume motion':'Ⅱ Pause motion';invalidate();});
-$('#wave-clear').addEventListener('click',()=>{waves.pulses=[];invalidate();});
-$('#center-view').addEventListener('click',()=>{if(lab==='molecule'&&atoms.length){const cx=atoms.reduce((s,a)=>s+a.x,0)/atoms.length,cy=atoms.reduce((s,a)=>s+a.y,0)/atoms.length,dx=W/2-cx,dy=H/2-cy;atoms.forEach(a=>{a.x+=dx;a.y+=dy;});updateBonds();updateReadout();}else if(lab==='crystal')crystal.seeds=[{x:.5,y:.5}];else if(lab==='waves')waves.pulses.push({x:W/2,y:H/2,time:performance.now()});invalidate();});
-function invalidate(){dirty=true;if(!raf)raf=requestAnimationFrame(paint);}
-function paint(t){raf=0;if(!dirty&&!(lab==='waves'&&!waves.paused))return;dirty=false;
-if(lab==='waves'&&!waves.paused){if(t-lastPaint<40){raf=requestAnimationFrame(paint);return;}lastPaint=t;waves.pulses=waves.pulses.filter(p=>t-p.time<13000);}
-draw(t);frames++;if(t-fpsTime>1000){$('#fps').textContent=Math.round(frames*1000/(t-fpsTime))+' FPS';frames=0;fpsTime=t;}
-if(lab==='waves'&&!waves.paused)raf=requestAnimationFrame(paint);
-}
-window.addEventListener('resize',resize,{passive:true});resize();updateReadout();invalidate();
+
+// The journal is intentionally lightweight: native scrolling, native image loading,
+// and no continuously running canvas or animation loop.
+document.documentElement.classList.add('journal-ready');
+document.querySelectorAll('img').forEach((image) => {
+  image.loading = image.closest('.feature-image') ? 'eager' : 'lazy';
+  image.decoding = 'async';
+});
+document.querySelectorAll('a[href^="#"]').forEach((link) => {
+  link.addEventListener('click', (event) => {
+    const target = document.querySelector(link.getAttribute('href'));
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    history.replaceState(null, '', link.getAttribute('href'));
+  });
+});
