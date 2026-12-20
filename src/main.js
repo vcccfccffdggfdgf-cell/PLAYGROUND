@@ -3,6 +3,25 @@ import './style.css';
 // PLAYGROUND stays deliberately light: native HTML controls, CSS visuals and no
 // continuously running canvas, large 3D engine or mandatory external API.
 document.documentElement.classList.add('journal-ready');
+
+const worldTabs = [...document.querySelectorAll('[data-page]')];
+const worldSections = [...document.querySelectorAll('main > section[data-world]')];
+function showWorld(world) {
+  worldTabs.forEach((tab) => {
+    const active = tab.dataset.page === world;
+    tab.classList.toggle('is-active', active);
+    if (tab.matches('button')) tab.setAttribute('aria-pressed', String(active));
+  });
+  worldSections.forEach((section) => {
+    section.hidden = section.dataset.world !== world;
+  });
+  document.body.dataset.currentWorld = world;
+  window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  history.replaceState(null, '', world === 'home' ? location.pathname : '#world-' + world);
+}
+worldTabs.forEach((tab) => tab.addEventListener('click', () => showWorld(tab.dataset.page)));
+worldTabs.filter((tab) => tab.matches('button')).forEach((tab) => tab.setAttribute('aria-pressed', String(tab.classList.contains('is-active'))));
+
 document.querySelectorAll('img').forEach((image) => {
   image.loading = image.closest('.feature-image') ? 'eager' : 'lazy';
   image.decoding = 'async';
