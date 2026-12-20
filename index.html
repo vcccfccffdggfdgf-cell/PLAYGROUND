@@ -25,7 +25,7 @@
   <section class="featured" id="discover">
     <div class="section-heading"><div><span class="eyebrow">THE LEAD STORY</span><h2>Beyond what we know.</h2></div><span class="section-number">01 — FEATURE</span></div>
     <article class="feature-card">
-      <a class="feature-image" href="#black-hole" aria-label="Read about the first black hole image"><img src="https://ocean.si.edu/sites/default/files/styles/full_width_overview/public/2023-11/brinepool_0.jpg.webp?itok=hJkkHWf9" alt="A real brine lake on the ocean floor photographed by researchers"><span class="image-credit">IMAGE: EVENT HORIZON TELESCOPE COLLABORATION</span></a>
+      <a class="feature-image" href="#black-hole" aria-label="Read about a deep-sea brine lake"><img src="https://ocean.si.edu/sites/default/files/styles/full_width_overview/public/2023-11/brinepool_0.jpg.webp?itok=hJkkHWf9" alt="A real brine lake on the ocean floor photographed by researchers"><span class="image-credit">IMAGE: DEEP-SEA BRINE POOL / SMITHSONIAN OCEAN</span></a>
       <div class="feature-copy"><div class="meta">DEEP OCEAN &nbsp;·&nbsp; GEOLOGY &nbsp;·&nbsp; 7 MIN READ</div><h3>A lake<br>inside the sea.</h3><p>A brine pool is a real body of extremely salty water resting on the seafloor. It is denser than the seawater around it, so a visible boundary can form — an underwater lake with a shoreline.</p><a class="read-link" href="#black-hole">READ THE STORY <span>↗</span></a><div class="feature-fact"><strong>3,373 m</strong><span>depth of the upper brine interface at Lake Hephaestus in the Mediterranean.</span></div></div>
     </article>
   </section>
@@ -82,7 +82,76 @@
     <div class="article-layout"><div class="article-title"><h2>Inside a stellar<br><em>nursery.</em></h2><p class="standfirst">The Cosmic Cliffs reveal a region where young stars are shaping the clouds around them.</p></div><div class="article-body"><p>The Cosmic Cliffs are part of the Carina Nebula, a star-forming region about 7,600 light-years from Earth. The James Webb Space Telescope observed this region in infrared light, allowing it to see through some of the dust that hides young stars from visible-light telescopes.</p><p>The landscape-like edge is the boundary of a cavity carved into the gas by intense radiation and stellar winds from hot, young stars. The bright points and jets visible in the image help astronomers study how stars form and influence their surroundings.</p><a class="source-link" href="https://esawebb.org/images/weic2205a/" target="_blank" rel="noreferrer">SOURCE: ESA / WEBB — COSMIC CLIFFS ↗</a></div></div>
   </section>
 
-  <section class="closing" id="fieldnotes"><span class="eyebrow">FIELD NOTES</span><h2>Look at the ordinary.<br><em>Find the extraordinary.</em></h2><p>New stories will be added as we explore more of the real world — from the smallest structures to the largest cosmic scales.</p><a href="#home" class="text-link">BACK TO THE BEGINNING ↑</a></section>
+
+  <section class="interactive-field depth-lab" id="depth-lab">
+    <div class="interactive-heading"><div><span class="eyebrow">INTERACTIVE FIELD STUDY 03</span><h2>Descend into<br><em>the deep.</em></h2></div><p>Move the depth control and watch the ocean change. This is a simplified scientific model of pressure and sunlight with depth — not a live sensor or a dive simulator.</p></div>
+    <div class="depth-explorer">
+      <div class="depth-scene" id="depth-scene">
+        <div class="depth-sunlight"></div><div class="depth-water"></div><div class="depth-floor"></div><div class="depth-sub"></div>
+        <span class="depth-scene-label">OCEAN WATER COLUMN</span><span class="depth-scene-bottom">SCHEMATIC · NOT TO SCALE</span>
+      </div>
+      <div class="depth-controls">
+        <label class="control-label" for="depth-range">CHOOSE YOUR DEPTH <strong id="depth-value">0 m</strong></label>
+        <input id="depth-range" type="range" min="0" max="11000" step="100" value="0">
+        <div class="range-ends"><span>Surface</span><span>11,000 m</span></div>
+        <div class="depth-readouts"><div><strong id="pressure-value">1 atm</strong><span>Approx. pressure</span></div><div><strong id="light-value">Sunlit</strong><span>Light zone</span></div></div>
+        <h3 id="depth-title">The sunlit ocean.</h3><p id="depth-description">Sunlight reaches the upper ocean. Tiny drifting organisms use light for photosynthesis, supporting much of the marine food web.</p>
+        <p class="field-instruction">MODEL RULE: ABOUT 1 ADDITIONAL ATMOSPHERE FOR EVERY 10 METRES OF DEPTH.</p>
+      </div>
+    </div>
+    <div class="field-caption"><span>OCEANOGRAPHY / PRESSURE & LIGHT</span><a href="https://oceanservice.noaa.gov/facts/pressure.html" target="_blank" rel="noreferrer">NOAA: OCEAN PRESSURE ↗</a></div>
+  </section>
+
+  <section class="interactive-field vent-lab" id="vent-lab">
+    <div class="interactive-heading"><div><span class="eyebrow">INTERACTIVE FIELD STUDY 04</span><h2>Earth's underwater<br><em>chimneys.</em></h2></div><p>Hydrothermal vents release mineral-rich fluids from the seafloor. Change the temperature to explore the contrast between near-freezing seawater and superheated vent fluid.</p></div>
+    <div class="vent-explorer">
+      <div class="vent-scene" id="vent-scene"><div class="vent-plume"></div><div class="vent-chimney"><i></i></div><div class="vent-rock"></div><span class="vent-scene-label">HYDROTHERMAL VENT / CONCEPTUAL MODEL</span></div>
+      <div class="vent-controls">
+        <label class="control-label" for="vent-range">FLUID TEMPERATURE <strong id="vent-value">2°C</strong></label>
+        <input id="vent-range" type="range" min="2" max="400" step="1" value="2">
+        <div class="range-ends"><span>Cold seawater · 2°C</span><span>Up to 400°C</span></div>
+        <div class="vent-gauge"><div class="vent-gauge-fill" id="vent-gauge-fill"></div></div>
+        <h3 id="vent-title">Cold ocean water.</h3><p id="vent-description">Seawater near the deep seafloor is close to 2°C. It can seep into cracks in the ocean crust and begin a journey through hot rock.</p>
+        <div class="vent-note"><strong>Why doesn't it boil?</strong><span>At great depth, immense surrounding pressure changes water's boiling behaviour. Vent fluids can exceed 400°C without boiling like water in an open pot.</span></div>
+      </div>
+    </div>
+    <div class="field-caption"><span>GEOLOGY / CHEMOSYNTHESIS</span><a href="https://oceanservice.noaa.gov/facts/vents.html" target="_blank" rel="noreferrer">NOAA: HYDROTHERMAL VENTS ↗</a></div>
+  </section>
+
+  <section class="interactive-field light-lab" id="light-lab">
+    <div class="interactive-heading"><div><span class="eyebrow">INTERACTIVE FIELD STUDY 05</span><h2>Living light<br><em>in the dark.</em></h2></div><p>Bioluminescence is light produced by living organisms through chemical reactions. Explore a few ways ocean animals use it — from signaling to camouflage.</p></div>
+    <div class="light-explorer" id="light-explorer">
+      <div class="light-scene"><div class="light-particles"></div><div class="light-creature" id="light-creature"><span></span></div><div class="light-scene-caption">DARK OCEAN / INTERPRETIVE VISUAL</div></div>
+      <div class="light-controls"><div class="light-tabs"><button class="light-tab is-active" data-light="signal">Signal</button><button class="light-tab" data-light="lure">Lure</button><button class="light-tab" data-light="counter">Counter-illumination</button></div><span class="eyebrow" id="light-kicker">COMMUNICATION</span><h3 id="light-title">A flash in the darkness.</h3><p id="light-description">Some animals produce brief flashes or patterns of light that may help them recognize members of their own species or communicate in dark water.</p><button class="light-toggle" id="light-toggle" type="button" aria-pressed="false">TRIGGER LIGHT <span>↗</span></button><p class="field-instruction" id="light-note">TRY THE BUTTON, THEN CHOOSE ANOTHER BIOLOGICAL USE OF LIGHT.</p></div>
+    </div>
+    <div class="field-caption"><span>MARINE BIOLOGY / BIOLUMINESCENCE</span><a href="https://ocean.si.edu/ocean-life/fish/bioluminescence" target="_blank" rel="noreferrer">SMITHSONIAN OCEAN ↗</a></div>
+  </section>
+
+  <section class="curiosity-index" id="curiosity-index">
+    <div class="section-heading"><div><span class="eyebrow">THE CURIOSITY INDEX</span><h2>Choose a direction.</h2></div><span class="section-number">MORE WORLDS TO EXPLORE</span></div>
+    <div class="topic-filters" role="group" aria-label="Filter discoveries"><button class="topic-filter is-active" data-filter="all">Everything</button><button class="topic-filter" data-filter="ocean">Deep ocean</button><button class="topic-filter" data-filter="earth">Earth</button><button class="topic-filter" data-filter="space">Space</button><button class="topic-filter" data-filter="life">Unusual life</button></div>
+    <div class="index-grid">
+      <a class="index-card" data-topic="ocean" href="#field-lab"><span>01 / OCEAN</span><strong>Underwater lakes</strong><small>Brine pools · density · seafloor</small><b>OPEN STUDY ↗</b></a>
+      <a class="index-card" data-topic="ocean earth" href="#vent-lab"><span>02 / GEOLOGY</span><strong>Black smokers</strong><small>Hot fluids · minerals · deep life</small><b>OPEN STUDY ↗</b></a>
+      <a class="index-card" data-topic="ocean life" href="#light-lab"><span>03 / BIOLOGY</span><strong>Living light</strong><small>Bioluminescence · signals · survival</small><b>OPEN STUDY ↗</b></a>
+      <a class="index-card" data-topic="ocean life" href="#whale-study"><span>04 / ECOLOGY</span><strong>Whale falls</strong><small>Food webs · bone-eating worms</small><b>OPEN STUDY ↗</b></a>
+      <a class="index-card" data-topic="space" href="#cosmic-cliffs"><span>05 / COSMOS</span><strong>Stellar nurseries</strong><small>Carina Nebula · star formation</small><b>READ STORY ↗</b></a>
+      <a class="index-card" data-topic="earth" href="#depth-lab"><span>06 / PLANET</span><strong>Pressure zones</strong><small>Depth · pressure · sunlight</small><b>OPEN STUDY ↗</b></a>
+    </div>
+  </section>
+
+  <section class="collaboration-desk" id="collaboration-desk">
+    <div class="section-heading"><div><span class="eyebrow">THE OPEN STUDIO</span><h2>Built by many minds.</h2></div><span class="section-number">COLLABORATION DESK</span></div>
+    <p class="desk-intro">These are planned contribution briefs for the connected tools. They are not claims that another AI has already completed work. Each contributor should work on a separate branch and submit a pull request for review.</p>
+    <div class="contributor-grid">
+      <article class="contributor-card"><span class="contributor-tag">DESIGN & EXPERIENCE</span><h3>MANUS</h3><p>Improve editorial art direction, page rhythm, transitions and mobile layout. Keep the magazine feel; no game-like UI.</p><code>Deliver: design proposal + branch + screenshots</code><button class="brief-copy" data-brief="Manus: Improve PLAYGROUND's editorial art direction, page rhythm, typography, transitions and responsive mobile layout. Preserve the serious magazine identity, avoid game-like UI and purple. Do not remove scientific content or working interactions. Work on a separate branch, test mobile, and submit a pull request with screenshots and a summary.">COPY TASK ↗</button></article>
+      <article class="contributor-card"><span class="contributor-tag">INTERACTIVE PROTOTYPES</span><h3>GOOGLE AI STUDIO</h3><p>Prototype one scientifically accurate interactive exhibit at a time. Make every control teach something measurable.</p><code>Deliver: isolated prototype + notes + branch</code><button class="brief-copy" data-brief="Google AI Studio: Prototype one lightweight, scientifically accurate interactive exhibit for PLAYGROUND. Prefer native HTML/CSS/JS, no heavy frameworks, no external API requirement. Include clear learning outcomes, accessible controls, mobile support, and source links. Do not overwrite existing work; use a separate branch and submit a pull request.">COPY TASK ↗</button></article>
+      <article class="contributor-card"><span class="contributor-tag">IDEA REVIEW & FACT CHECK</span><h3>GROK</h3><p>Find unusual, documented real-world phenomena and challenge weak claims. No sensational myths or invented facts.</p><code>Deliver: sourced research brief + corrections</code><button class="brief-copy" data-brief="Grok: Research 10 genuinely unusual but verified real-world phenomena for PLAYGROUND. Prioritize primary sources from NOAA, NASA, ESA, Smithsonian, universities and peer-reviewed research. For each: explain what it is, why it is surprising, what is still unknown, cite direct source URLs, flag uncertainty, and suggest one safe interactive way to teach it. Do not edit the main branch; return a research brief or separate pull request.">COPY TASK ↗</button></article>
+      <article class="contributor-card"><span class="contributor-tag">CODE QUALITY & PERFORMANCE</span><h3>CODEX</h3><p>Audit performance, accessibility, broken links, responsive bugs and code quality before merging.</p><code>Deliver: tested fixes + audit report</code><button class="brief-copy" data-brief="Codex: Audit PLAYGROUND for mobile performance, accessibility, broken images/links, keyboard navigation, semantic HTML, responsive layout and JavaScript errors. Keep the build lightweight and avoid adding large dependencies. Fix issues on a separate branch, run the production build, and submit a pull request with a concise test report.">COPY TASK ↗</button></article>
+    </div>
+    <div class="desk-rule"><strong>ONE RULE FOR EVERY CONTRIBUTOR</strong><span>Never push directly to the shared main branch. Separate branches → pull requests → review → merge.</span></div>
+  </section>
+\n  <section class="closing" id="fieldnotes"><span class="eyebrow">FIELD NOTES</span><h2>Look at the ordinary.<br><em>Find the extraordinary.</em></h2><p>New stories will be added as we explore more of the real world — from the smallest structures to the largest cosmic scales.</p><a href="#home" class="text-link">BACK TO THE BEGINNING ↑</a></section>
 </main>
 <footer class="site-footer" id="about"><a class="wordmark" href="#home">PLAYGROUND<span>®</span></a><p>A visual journal about the real world.</p><span>FACTS FIRST. CURIOSITY ALWAYS.</span></footer>
 <script type="module" src="/src/main.js"></script>
